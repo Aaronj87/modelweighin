@@ -1,0 +1,1 @@
+{"default_max_tokens":512,"default_spending_cap_usd":1.0,"default_temperature":0.0,"default_timeout_s":60,"reliability_weights":{"consistency":0.15,"correctness":0.35,"instruction_following":0.15,"json_validity":0.15,"no_errors":0.15,"no_timeouts":0.05}}

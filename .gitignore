@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+secrets.local.json
+*.local.json
+modelweighin.db
+modelweighin.db-wal
+modelweighin.db-shm
+.DS_Store

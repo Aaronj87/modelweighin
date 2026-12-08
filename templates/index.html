@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ModelWeighIn - Practical AI Model Benchmarking</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">M<span>A</span></div>
+    <div>
+      <h1>ModelWeighIn</h1>
+      <p class="tagline">Practical model benchmarking: real tasks, reliability, cost, local vs cloud.</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <label class="scope-label">Data
+      <select id="scopeSel">
+        <option value="">All data</option>
+        <option value="0">Real runs only</option>
+        <option value="1">Demo (simulated) only</option>
+      </select>
+    </label>
+    <button id="demoBtn" class="btn accent">Load demo data</button>
+    <button id="themeBtn" class="btn ghost" title="Toggle light/dark">Dark mode</button>
+  </div>
+</header>
+<div id="demoBanner" class="sim-banner hidden">SIMULATED demo data is loaded. Demo models are fictional and every demo figure is labeled SIMULATED. It is not measured performance of any real model.</div>
+
+<nav class="tabs">
+  <button data-tab="dashboard" class="tab active">Scoreboard</button>
+  <button data-tab="run" class="tab">Run benchmark</button>
+  <button data-tab="compare" class="tab">Head-to-head</button>
+  <button data-tab="recommend" class="tab">Selector &amp; Router</button>
+  <button data-tab="tasks" class="tab">Tasks</button>
+  <button data-tab="providers" class="tab">Providers</button>
+  <button data-tab="history" class="tab">History</button>
+</nav>
+
+<main>
+  <!-- DASHBOARD -->
+  <section id="tab-dashboard" class="panel active">
+    <div id="hwStrip" class="hw-strip"></div>
+    <h2>Leaderboard</h2>
+    <div id="leaderboard"></div>
+    <h2>Contenders</h2>
+    <div id="modelCards" class="cards"></div>
+    <div class="grid2">
+      <div>
+        <h2>Cost vs quality</h2>
+        <p class="hint">Each point is a model: right = higher measured score, up = higher average cost per request. Estimates from configured prices.</p>
+        <div id="scatter"></div>
+      </div>
+      <div>
+        <h2>Capability radar</h2>
+        <p class="hint">Mean evaluator score per category (0 to 1). Top four models shown.</p>
+        <div id="radar"></div>
+      </div>
+    </div>
+    <h2>Local vs cloud</h2>
+    <div id="localCloud" class="grid2"></div>
+  </section>
+
+  <!-- RUN -->
+  <section id="tab-run" class="panel">
+    <h2>Run a benchmark</h2>
+    <p class="hint">Identical prompts go to every selected model. Runs are sequential. The estimated cost is checked against your spending cap before anything is sent, and again while running.</p>
+    <div class="grid2">
+      <div>
+        <h3>Tasks</h3>
+        <div id="runTasks" class="checklist"></div>
+      </div>
+      <div>
+        <h3>Models</h3>
+        <div id="runProviders" class="checklist"></div>
+        <label>Spending cap (USD, estimated) <input id="capInput" type="number" step="0.01" min="0" value="1.00"></label>
+        <label>Temperature <input id="tempInput" type="number" step="0.1" min="0" max="2" value="0"></label>
+        <label>Max tokens <input id="maxTokInput" type="number" step="1" min="16" value="512"></label>
+        <div class="row">
+          <button id="startRunBtn" class="btn accent">Start run</button>
+          <button id="cancelRunBtn" class="btn danger" disabled>Cancel run</button>
+        </div>
+        <p id="runStatus" class="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPARE -->
+  <section id="tab-compare" class="panel">
+    <h2>Head-to-head</h2>
+    <div class="row">
+      <label>Run <select id="compareRunSel"></select></label>
+      <label class="checkline"><input type="checkbox" id="blindToggle"> Blind mode (hide model names)</label>
+      <button id="loadCompareBtn" class="btn">Load comparison</button>
+    </div>
+    <div id="compareOut"></div>
+  </section>
+
+  <!-- RECOMMEND -->
+  <section id="tab-recommend" class="panel">
+    <h2>Smart Model Selector</h2>
+    <p class="hint">Recommendations use only results measured in this database (or labeled demo data). If a category has no data, the selector says so.</p>
+    <div class="row wrap">
+      <label>Category <select id="selCategory"></select></label>
+      <label>Quality weight <input id="wQuality" type="number" step="0.05" min="0" max="1" value="0.6"></label>
+      <label>Cost weight <input id="wCost" type="number" step="0.05" min="0" max="1" value="0.25"></label>
+      <label>Speed weight <input id="wSpeed" type="number" step="0.05" min="0" max="1" value="0.15"></label>
+      <button id="selBtn" class="btn accent">Recommend</button>
+    </div>
+    <div id="selectorOut"></div>
+    <h2>Intelligent Model Router</h2>
+    <p class="hint">Per-category winners from measured results, exported as a starting routing config.</p>
+    <div class="row">
+      <button id="routerBtn" class="btn">Build routing table</button>
+      <a id="routerJsonLink" class="btn ghost" href="/api/router" download>Export JSON</a>
+      <a id="routerYamlLink" class="btn ghost" href="/api/router.yaml" download>Export YAML</a>
+    </div>
+    <div id="routerOut"></div>
+    <h2>AI Cost Simulator</h2>
+    <p class="hint">PROJECTED costs from the pricing table, not measured costs. Local models show $0 API cost; hardware and electricity are excluded unless you enter a hardware rate.</p>
+    <div class="row wrap">
+      <label>Model <select id="simProvider"></select></label>
+      <label>Requests/day <input id="simReq" type="number" value="1000" min="1"></label>
+      <label>Avg prompt tokens <input id="simPt" type="number" value="500" min="1"></label>
+      <label>Avg completion tokens <input id="simCt" type="number" value="300" min="1"></label>
+      <label>Hardware $/hour (local only) <input id="simHw" type="number" step="0.01" placeholder="optional"></label>
+      <button id="simBtn" class="btn accent">Simulate</button>
+    </div>
+    <div id="simOut"></div>
+  </section>
+
+  <!-- TASKS -->
+  <section id="tab-tasks" class="panel">
+    <h2>Benchmark tasks</h2>
+    <div id="taskList"></div>
+    <h3>Add or edit a task (same name overwrites)</h3>
+    <form id="taskForm" class="form">
+      <label>Name <input name="name" required></label>
+      <label>Category <input name="category" required placeholder="Data extraction"></label>
+      <label>Evaluator
+        <select name="eval_type">
+          <option value="exact">exact</option>
+          <option value="contains">contains</option>
+          <option value="numeric">numeric</option>
+          <option value="json_schema">json_schema</option>
+          <option value="instruction">instruction</option>
+          <option value="ai_judge">ai_judge (optional, needs judge provider)</option>
+        </select>
+      </label>
+      <label>Repeats <input name="repeats" type="number" value="1" min="1" max="10"></label>
+      <label class="wide">Prompt <textarea name="prompt" rows="3" required></textarea></label>
+      <label class="wide">Evaluator config (JSON) <textarea name="eval_config" rows="3" placeholder='{"expected": "billing"}'></textarea></label>
+      <button class="btn accent" type="submit">Save task</button>
+      <span id="taskFormMsg" class="status"></span>
+    </form>
+  </section>
+
+  <!-- PROVIDERS -->
+  <section id="tab-providers" class="panel">
+    <h2>Providers and models</h2>
+    <p class="hint">Any OpenAI-compatible endpoint works: OpenAI, OpenRouter, Ollama (http://localhost:11434/v1), LM Studio (http://localhost:1234/v1), llama.cpp server, vLLM. API keys are kept only in environment variables or the gitignored local secrets file. They are never stored in the database and never shown back.</p>
+    <div id="providerList"></div>
+    <h3>Add or edit a provider (same name overwrites)</h3>
+    <form id="providerForm" class="form">
+      <label>Name <input name="name" required placeholder="Ollama (local)"></label>
+      <label>Kind
+        <select name="kind">
+          <option value="openai-compatible">OpenAI-compatible</option>
+          <option value="ollama">Ollama</option>
+          <option value="lmstudio">LM Studio</option>
+          <option value="demo">Demo (simulated)</option>
+        </select>
+      </label>
+      <label>Base URL <input name="base_url" placeholder="http://localhost:11434/v1"></label>
+      <label>Model <input name="model" required placeholder="llama3.1:8b"></label>
+      <label>Location
+        <select name="location"><option value="local">local</option><option value="cloud">cloud</option></select>
+      </label>
+      <label>Timeout (s) <input name="timeout_s" type="number" value="60" min="1"></label>
+      <label>Price in ($/1M tokens) <input name="price_in" type="number" step="0.01" value="0"></label>
+      <label>Price out ($/1M tokens) <input name="price_out" type="number" step="0.01" value="0"></label>
+      <label>API key env var <input name="api_key_env" placeholder="OPENAI_API_KEY"></label>
+      <label>API key (optional, stored locally only) <input name="api_key" type="password" autocomplete="off"></label>
+      <button class="btn accent" type="submit">Save provider</button>
+      <span id="providerFormMsg" class="status"></span>
+    </form>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="tab-history" class="panel">
+    <h2>Run history</h2>
+    <div id="runHistory"></div>
+    <h3>Score trend by model</h3>
+    <p class="hint">Mean score per completed run, oldest to newest, from stored run details.</p>
+    <div id="trend"></div>
+  </section>
+</main>
+
+<footer>
+  <p>ModelWeighIn - local-first, deterministic scoring, MIT licensed. Costs are estimates from configured prices. Simulated data is always labeled.</p>
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
