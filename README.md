@@ -1,11 +1,8 @@
 # ModelWeighIn
 
 > Renamed 2026-12-08. This project was originally called "ModelArena
-> AI". A name check (see `NAME-CHECK-2026-12-08.md`) found that name
-> heavily used by other products, including direct competitors and LM
-> Arena's brand space, with a verdict of AVOID. A second screening
-> round of 26 names found exactly one fully clear name, ModelWeighIn,
-> and the project was renamed to it before any publication.
+> AI". That name was already heavily used by other products, so the
+> project was renamed to ModelWeighIn before any publication.
 
 **Benchmark AI models on the work you actually do.** ModelWeighIn runs
 identical practical tasks across local and cloud models, scores the
@@ -13,7 +10,14 @@ answers deterministically, and tracks quality, reliability, latency,
 and cost - so you can pick the right model for each kind of task from
 your own measurements, not from a generic leaderboard.
 
-![Demo screenshot placeholder](docs/screenshots/README.md)
+When you run the app and load the demo data, the web UI shows a
+leaderboard and model cards for the fictional demo models, a
+cost-vs-quality scatter, a per-category capability radar, score
+trends, and run history, plus tabs for head-to-head comparisons, the
+Smart Model Selector, the cost simulator, providers, and running new
+benchmarks. All demo results are badged SIMULATED: the demo models are
+fictional, their responses are scripted, and the demo scores are not
+measured performance of any real model.
 
 ## Why
 
@@ -75,8 +79,19 @@ answers those questions with repeatable local tests.
 ## Quickstart
 
 ```bash
-./run.sh            # creates .venv, installs Flask, starts the app
+bash run.sh         # creates .venv, installs dependencies, starts the app
 ```
+
+On Windows, use PowerShell instead:
+
+```powershell
+.\run.ps1           # creates .venv, installs dependencies, starts the app
+```
+
+Windows note: `run.ps1` mirrors `run.sh` for native PowerShell. If
+script execution is blocked, run it with
+`powershell -ExecutionPolicy Bypass -File .\run.ps1`, or use WSL and
+follow the `bash run.sh` instructions above.
 
 Then open http://127.0.0.1:5003 and click **Load demo data** to see
 everything working with simulated data. To benchmark real models, add
@@ -151,7 +166,5 @@ MIT. See `LICENSE`.
 ## Project status
 
 Local pre-publication project. Nothing has been published. See
-`PUBLISHING.md` for the publication checklist, `RESEARCH.md` for the
-competitive analysis, and `NAME-CHECK-2026-12-08.md` for the name
-screening that renamed this project from ModelArena AI to
-ModelWeighIn.
+`PUBLISHING.md` for the publication checklist and `RESEARCH.md` for
+the competitive analysis.

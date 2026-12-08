@@ -1,16 +1,10 @@
-# Screenshots (placeholders)
+# Screenshots
 
-Real screenshots have not been captured yet. Before publication,
-capture and place here:
+No screenshots are included yet. The main README describes in text
+what the app shows when it runs: the scoreboard (leaderboard, model
+cards, scatter, radar), task comparisons, run history, and the Smart
+Model Selector with its evidence table.
 
-- `dashboard.png` - Scoreboard with demo data loaded (leaderboard,
-  model cards, scatter, radar).
-- `head-to-head.png` - A task comparison with blind mode off.
-- `selector.png` - Smart Model Selector recommendation with its
-  evidence table.
-- `demo.gif` - Short animated demo: load demo data, browse the
-  scoreboard, run the selector.
-
-All screenshots must use the labeled demo dataset or clearly real
-local runs; never present simulated figures as measured performance
-of real models.
+Any screenshots added here in the future must come from the labeled
+demo dataset or clearly real local runs; simulated figures must
+never be presented as measured performance of real models.
